@@ -1,0 +1,77 @@
+<section class="hero home-hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <svg aria-hidden="true"><use href="icons.svg#sparkle" /></svg> {{
+        sampleCatalog ? 'Promoción de muestra' : 'Promoción de temporada' }}
+      </p>
+      <h1>{{ combo.name }}</h1>
+      <p class="hero-description">
+        {{ combo.description }} Elaborado por encargo.
+      </p>
+      <div class="promo-prices">
+        <strong class="price">{{ money(combo.price) }}</strong>
+        @if (combo.regularPrice; as price) {
+        <span><del>{{ money(price) }}</del> por separado</span>
+        }
+      </div>
+      <div class="hero-actions">
+        <a class="button button-primary" routerLink="/catalogo/promociones"
+          >Ver promoción
+          <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg
+        ></a>
+        <a class="text-link" routerLink="/catalogo">Explorar catálogo</a>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img
+        [src]="combo.image"
+        fetchpriority="high"
+        alt="El trío incluye a Papá Noel, Rodolfo y un muñeco de nieve"
+      />
+      @if (sampleCatalog) {
+      <figcaption>Imagen de referencia</figcaption>
+      }
+    </figure>
+  </div>
+</section>
+<div class="benefits">
+  <ul class="wrap">
+    <li>
+      <svg aria-hidden="true"><use href="icons.svg#heart" /></svg> Hechos a mano
+    </li>
+    <li>
+      <svg aria-hidden="true"><use href="icons.svg#calendar" /></svg> Elaborados
+      por encargo
+    </li>
+    <li>
+      <svg aria-hidden="true"><use href="icons.svg#chat" /></svg> Pedidos por
+      WhatsApp
+    </li>
+  </ul>
+</div>
+
+<section class="wrap home-categories" aria-labelledby="categories-title">
+  <div class="section-heading">
+    <h2 id="categories-title">Compra por categoría</h2>
+  </div>
+  <div class="category-grid">
+    @for (item of categories; track item.id) {
+    <a class="category-card" [routerLink]="['/catalogo', item.id]">
+      <div
+        class="category-photo"
+        [class.category-photo-doll]="item.id === 'munecos'"
+      >
+        <img [src]="item.image" alt="" loading="lazy" />
+      </div>
+      <div class="category-card-copy">
+        <div>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description }}</p>
+        </div>
+        <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+      </div>
+    </a>
+    }
+  </div>
+</section>

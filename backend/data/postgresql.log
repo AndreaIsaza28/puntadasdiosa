@@ -1,0 +1,5 @@
+2026-12-15 15:06:56.440 -05 [156] LOG:  starting PostgreSQL 13.20 (Ubuntu 13.20-1.pgdg24.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, 64-bit
+2026-12-15 15:06:56.440 -05 [156] LOG:  listening on IPv4 address "127.0.0.1", port 5433
+2026-12-15 15:06:56.442 -05 [156] LOG:  listening on Unix socket "/home/playech/repositorios/puntadas-de-diosa/backend/data/.s.PGSQL.5433"
+2026-12-15 15:06:56.444 -05 [157] LOG:  database system was shut down at 2026-12-15 15:06:56 -05
+2026-12-15 15:06:56.447 -05 [156] LOG:  database system is ready to accept connections

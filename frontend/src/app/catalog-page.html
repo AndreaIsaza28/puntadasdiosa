@@ -1,0 +1,105 @@
+<section class="catalog-banner">
+  <div class="wrap">
+    <h1>{{ activeSection()?.name ?? 'Catálogo navideño' }}</h1>
+    <p>{{ activeSection()?.description ?? 'Muñecos y accesorios hechos a mano, elaborados por encargo.' }}</p>
+  </div>
+</section>
+
+<section class="collection catalog-collection wrap" aria-label="Productos del catálogo">
+  <nav class="category-filter" aria-label="Categorías del catálogo">
+    <a routerLink="/catalogo" queryParamsHandling="preserve" routerLinkActive="selected"
+      [routerLinkActiveOptions]="{paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored'}" ariaCurrentWhenActive="page">Todos</a>
+    @for (item of sections; track item.id) {
+      <a [routerLink]="['/catalogo', item.id]" queryParamsHandling="preserve" routerLinkActive="selected" ariaCurrentWhenActive="page">{{ item.name }}</a>
+    }
+  </nav>
+  @if (searchTerm(); as term) {
+    <div class="search-results">
+      <strong>Resultados para «{{ term }}»</strong>
+      <a class="text-link" routerLink="." [queryParams]="{buscar: null}" queryParamsHandling="merge">Quitar búsqueda</a>
+    </div>
+  }
+  <div class="catalog-toolbar">
+    <p class="catalog-note" role="status">
+        {{ visibleProducts().length }} {{ visibleProducts().length === 1 ? 'producto' : 'productos' }}
+        @if (sampleCatalog) { · Catálogo de muestra con imágenes y precios de referencia en COP }
+    </p>
+    @if (maxPrice() > 0) {
+      <div class="price-range">
+        <div class="price-range-heading">
+          <label for="price-limit">Filtrar por precio</label>
+          <output for="price-limit" class="price-range-value" aria-live="off">Hasta {{ money(priceLimit()) }}</output>
+        </div>
+        <input #priceRange id="price-limit" type="range" min="0" step="1"
+          [max]="priceSteps().length - 1" [value]="selectedPriceStep()"
+          [attr.aria-valuetext]="money(priceLimit()) + ' pesos colombianos'"
+          (input)="selectedPriceStep.set(priceRange.valueAsNumber)">
+        <div class="price-range-endpoints" aria-hidden="true">
+          <span>{{ money(0) }}</span>
+          <span>{{ money(maxPrice()) }}</span>
+        </div>
+      </div>
+    }
+  </div>
+    <div class="product-grid">
+      @for (item of visibleProducts(); track item.id) {
+        <article class="product-card">
+          <button type="button" class="product-photo" (click)="openDetails(item, detailDialog)"
+            [attr.aria-label]="'Ver detalles de ' + item.name">
+            <img [src]="item.image" alt="" width="504" height="908" loading="lazy">
+            <span class="photo-label">{{ item.regularPrice ? "Combo" : "Por encargo" }}</span>
+          </button>
+          <div class="product-info">
+            <h3><button type="button" class="product-title" (click)="openDetails(item, detailDialog)">{{ item.name }}</button></h3>
+            <p>{{ item.description }}</p>
+            <div class="product-prices">
+              <strong class="price">{{ money(item.price) }}</strong>
+              @if (item.regularPrice; as price) { <del aria-label="Precio por separado">{{ money(price) }}</del> }
+            </div>
+            <div class="product-actions">
+              <div class="stepper" role="group" [attr.aria-label]="'Cantidad para agregar de ' + item.name">
+                <button type="button" aria-label="Reducir cantidad" (click)="changeSelection(item, -1)" [disabled]="quantity(item) <= 1"><svg aria-hidden="true"><use href="icons.svg#minus"/></svg></button>
+                <output>{{ quantity(item) }}</output>
+                <button type="button" aria-label="Aumentar cantidad" (click)="changeSelection(item, 1)" [disabled]="quantity(item) >= remaining(item)"><svg aria-hidden="true"><use href="icons.svg#plus"/></svg></button>
+              </div>
+              <button type="button" class="button button-outline" (click)="add(item, quantity(item))" [disabled]="!remaining(item)" [attr.aria-label]="'Agregar ' + item.name">{{ remaining(item) ? 'Agregar' : 'Límite alcanzado' }}</button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="catalog-empty">No hay productos que coincidan con los filtros seleccionados.</p>
+      }
+    </div>
+</section>
+
+<div class="cart-toast" role="status" [class.cart-toast-visible]="notice()">{{ notice() }}</div>
+
+<dialog #detailDialog class="detail-dialog" aria-label="Detalle del muñeco" (click)="closeOnBackdrop($event, detailDialog)">
+  <button type="button" class="icon-button detail-close" aria-label="Cerrar detalle" (click)="detailDialog.close()"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button>
+  @if (product(); as item) {
+    <div class="detail-body">
+      <figure>
+        <img [src]="item.image" [alt]="item.name" width="504" height="908">
+        @if (sampleCatalog) { <figcaption>Imagen de referencia</figcaption> }
+      </figure>
+      <div class="detail-info">
+        <p class="eyebrow">Por encargo</p>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.description }}</p>
+        <p>{{ item.detail }}</p>
+        <div class="product-prices">
+          <strong class="price">{{ money(item.price) }} COP</strong>
+          @if (item.regularPrice; as price) { <del aria-label="Precio por separado">{{ money(price) }}</del> }
+        </div>
+        <div class="product-actions">
+          <div class="stepper" role="group" aria-label="Cantidad para agregar">
+            <button type="button" aria-label="Reducir cantidad" [disabled]="detailQuantity() <= 1" (click)="changeDetailQuantity(item, -1)"><svg aria-hidden="true"><use href="icons.svg#minus"/></svg></button>
+            <output>{{ detailQuantity() }}</output>
+            <button type="button" aria-label="Aumentar cantidad" [disabled]="detailQuantity() >= remaining(item)" (click)="changeDetailQuantity(item, 1)"><svg aria-hidden="true"><use href="icons.svg#plus"/></svg></button>
+          </div>
+          <button type="button" class="button button-primary" [disabled]="!remaining(item)" (click)="add(item, detailQuantity()); detailDialog.close()">{{ remaining(item) ? 'Agregar al carrito' : 'Límite alcanzado' }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</dialog>

@@ -1,0 +1,143 @@
+<a class="skip-link" href="#contenido" (click)="$event.preventDefault(); mainContent.focus()">Saltar al contenido</a>
+<div class="announcement">
+  <span class="visually-hidden">{{ shippingNotice }}</span>
+  <div class="announcement-window" aria-hidden="true">
+    <div class="announcement-track" [class.announcement-paused]="announcementPaused()">
+      @for (group of [0, 1]; track group) {
+        <div class="announcement-group">
+          @for (repeat of [0, 1, 2]; track repeat) {
+            <span class="announcement-item">
+              <svg aria-hidden="true"><use href="icons.svg#sparkle"/></svg>{{ shippingNotice }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <button type="button" class="announcement-control"
+    [attr.aria-label]="announcementPaused() ? 'Reanudar el aviso de envíos' : 'Pausar el aviso de envíos'"
+    (click)="announcementPaused.set(!announcementPaused())">
+    <svg aria-hidden="true"><use [attr.href]="announcementPaused() ? 'icons.svg#play' : 'icons.svg#pause'"/></svg>
+    <span>{{ announcementPaused() ? 'Reanudar' : 'Pausar' }}</span>
+  </button>
+</div>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a #homeLink class="brand" routerLink="/">
+      <img src="imagenes/icono.webp" width="44" height="44" alt="">
+      <span>Puntadas de Diosa</span>
+    </a>
+    <nav aria-label="Principal">
+      <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Inicio</a>
+      <a routerLink="/catalogo" routerLinkActive="current" [routerLinkActiveOptions]="{paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored'}" ariaCurrentWhenActive="page">Catálogo</a>
+      <a routerLink="/catalogo/promociones" routerLinkActive="current" ariaCurrentWhenActive="page">Promociones</a>
+      <a routerLink="/como-pedir" routerLinkActive="current" ariaCurrentWhenActive="page">Cómo pedir</a>
+    </nav>
+    <div class="header-actions">
+      <app-header-search/>
+      <button type="button" class="cart-toggle" (click)="cartDialog.showModal()"
+        [attr.aria-label]="'Carrito, ' + cart.count() + ' unidades'">
+        <svg aria-hidden="true"><use href="icons.svg#bag"/></svg>
+        <span class="cart-label">Carrito</span><span class="cart-count">{{ cart.count() }}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido" tabindex="-1" #mainContent>
+  <router-outlet/>
+</main>
+
+<app-store-footer/>
+
+<div class="store-dock">
+  <div class="store-shortcuts">
+    @if (showBackToTop()) {
+      <button class="store-shortcut back-to-top" type="button" aria-label="Volver arriba" title="Volver arriba"
+        (click)="scrollToTop(homeLink)">
+        <span class="back-to-top-arrow" aria-hidden="true">↑</span>
+      </button>
+    }
+    <a class="store-shortcut floating-whatsapp" [href]="support.whatsappUrl" target="_blank"
+      rel="noopener noreferrer" aria-label="Servicio al cliente por WhatsApp" title="Servicio al cliente por WhatsApp">
+      <svg aria-hidden="true"><use href="icons.svg#chat"/></svg>
+    </a>
+  </div>
+
+  @if (cookies.visible()) {
+    <section class="cookie-notice" aria-label="Aviso de cookies">
+      <p>Utilizamos cookies para mejorar su experiencia en nuestro sitio web. Al navegar por este sitio web, acepta nuestro uso de cookies.</p>
+      <div class="cookie-actions">
+        <a class="text-link" routerLink="/politica-de-uso-de-cookies" (click)="cookies.dismiss()">Más información</a>
+        <button class="button button-outline" type="button" (click)="cookies.save('declined')">No acepto</button>
+        <button class="button button-green" type="button" (click)="cookies.save('accepted')">Sí, acepto</button>
+      </div>
+    </section>
+  }
+</div>
+
+<dialog class="drawer" #cartDialog aria-labelledby="cart-title" (click)="closeOnBackdrop($event, cartDialog)" (cancel)="submitting() && $event.preventDefault()">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <h2 id="cart-title">Tu carrito</h2>
+      <button type="button" class="icon-button" aria-label="Cerrar carrito" [disabled]="submitting()" (click)="cartDialog.close()"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button>
+    </div>
+    @if (cart.count()) {
+      <ul class="cart-items">
+        @for (line of cart.items(); track line.product.id) {
+          <li>
+            <img [src]="line.product.image" alt="" width="62" height="73">
+            <div class="line-info">
+              <strong>{{ line.product.name }}</strong><span>{{ money(line.subtotal) }}</span>
+              <div class="line-actions">
+                <div class="stepper" role="group" [attr.aria-label]="'Cantidad de ' + line.product.name">
+                  <button type="button" aria-label="Reducir cantidad" [disabled]="submitting() || line.quantity <= 1" (click)="cart.setQuantity(line.product, line.quantity - 1)"><svg aria-hidden="true"><use href="icons.svg#minus"/></svg></button>
+                  <output>{{ line.quantity }}</output>
+                  <button type="button" aria-label="Aumentar cantidad" [disabled]="submitting() || line.quantity >= limit" (click)="cart.setQuantity(line.product, line.quantity + 1)"><svg aria-hidden="true"><use href="icons.svg#plus"/></svg></button>
+                </div>
+                <button type="button" class="text-button" [disabled]="submitting()" (click)="cart.setQuantity(line.product, 0)" [attr.aria-label]="'Quitar ' + line.product.name">Quitar</button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+      <div class="summary"><strong>Total estimado</strong><strong>{{ money(cart.total()) }} COP</strong></div>
+      <p class="subtle" id="shipping-coverage">
+        <strong>Por ahora solo enviamos a Cali y zonas cercanas.</strong>
+        Confirma la cobertura de tu dirección y la forma de pago por WhatsApp.
+      </p>
+      <form (ngSubmit)="continuePurchase()" [attr.aria-busy]="submitting()">
+        <label for="name">Nombre completo</label>
+        <input id="name" type="text" name="name" autocomplete="name" maxlength="80" required
+          [readOnly]="submitting()" [ngModel]="name()" (ngModelChange)="name.set($event)">
+        <label for="address">Dirección de entrega</label>
+        <textarea id="address" name="address" aria-describedby="shipping-coverage" autocomplete="street-address" rows="2" maxlength="250" required
+          placeholder="Calle, número, barrio y ciudad" [readOnly]="submitting()"
+          [ngModel]="address()" (ngModelChange)="address.set($event)"></textarea>
+        <label for="notes">Nota para el pedido</label>
+        <textarea id="notes" name="notes" rows="2" maxlength="300" required
+          placeholder="Indica la fecha, un detalle especial o escribe «Sin observaciones»"
+          [readOnly]="submitting()" [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea>
+
+        @if (savedOrder(); as order) {
+          <p class="checkout-confirmation" role="status">Pedido registrado <strong>{{ order.codigo }}</strong></p>
+          <a class="button button-green" [href]="order.whatsappUrl" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="icons.svg#chat"/></svg> Abrir WhatsApp</a>
+        } @else {
+          <button type="submit" class="button button-green" [disabled]="submitting()">
+            <svg aria-hidden="true"><use href="icons.svg#chat"/></svg>
+            {{ submitting() ? 'Registrando pedido…' : 'Continuar con la compra' }}
+          </button>
+        }
+        @if (checkoutError(); as error) {
+          <p class="checkout-error" role="alert">{{ error }}</p>
+        }
+      </form>
+    } @else {
+      <div class="empty-cart">
+        <svg aria-hidden="true"><use href="icons.svg#bag"/></svg>
+        <p>Tu carrito está vacío.</p>
+        <a routerLink="/catalogo" class="button button-primary" (click)="cartDialog.close()">Ver catálogo</a>
+      </div>
+    }
+  </div>
+</dialog>

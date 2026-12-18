@@ -1,0 +1,59 @@
+{
+  "sampleCatalog": true,
+  "products": [
+    {
+      "id": "santa",
+      "category": "munecos",
+      "name": "Papá Noel clásico",
+      "description": "Abrigo rojo, barba suave y bordados que recuerdan la Navidad de siempre.",
+      "detail": "Úsalo para decorar la entrada, acompañar el árbol o darle un toque navideño a una repisa.",
+      "price": 65000,
+      "image": "imagenes/santa.webp"
+    },
+    {
+      "id": "reno",
+      "category": "munecos",
+      "name": "Reno Rodolfo",
+      "description": "Nariz roja, astas de fieltro y una bufanda a cuadros.",
+      "detail": "Queda bien junto a otros muñecos o como detalle para regalar a quien disfruta decorar en Navidad.",
+      "price": 58000,
+      "image": "imagenes/reno.webp"
+    },
+    {
+      "id": "nieve",
+      "category": "munecos",
+      "name": "Muñeco de nieve",
+      "description": "Gorro tejido, bufanda roja y una sonrisa bordada.",
+      "detail": "Ideal para una mesa auxiliar, un rincón del árbol o un arreglo de temporada.",
+      "price": 52000,
+      "image": "imagenes/nieve.webp"
+    },
+    {
+      "id": "colgantes",
+      "category": "accesorios",
+      "name": "Colgantes de fieltro x 3",
+      "description": "Una estrella, un corazón y una bota con costuras a la vista.",
+      "detail": "Cada set incluye tres figuras con cordón para colgar. También sirven para decorar regalos.",
+      "price": 28000,
+      "image": "imagenes/colgantes.webp"
+    },
+    {
+      "id": "corona",
+      "category": "accesorios",
+      "name": "Corona de tela",
+      "description": "Hojas cosidas a mano, frutos de fieltro y un lazo color vino.",
+      "detail": "Una pieza para colgar en la puerta o decorar una pared interior durante la temporada.",
+      "price": 72000,
+      "image": "imagenes/corona.webp"
+    },
+    {
+      "id": "trio-navidad",
+      "category": "promociones",
+      "name": "Trío de Navidad",
+      "description": "Papá Noel, Rodolfo y el muñeco de nieve en un combo hecho a mano.",
+      "detail": "Cada combo incluye una unidad de cada personaje y se elabora por encargo.",
+      "price": 149000,
+      "image": "imagenes/navidad.webp"
+    }
+  ]
+}

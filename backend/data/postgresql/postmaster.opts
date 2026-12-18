@@ -1,0 +1,1 @@
+/usr/lib/postgresql/13/bin/postgres "-D" "/home/playech/repositorios/puntadas-de-diosa/backend/data/postgresql" "-h" "127.0.0.1" "-p" "5433" "-k" "/home/playech/repositorios/puntadas-de-diosa/backend/data"

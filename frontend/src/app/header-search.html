@@ -1,0 +1,38 @@
+<form #searchForm class="catalog-search" role="search" (ngSubmit)="submit()"
+  (focusout)="closeOnFocusOut($event, searchForm)"
+  (keydown.escape)="$event.preventDefault(); searchInput.focus(); expanded.set(false)">
+  <label class="visually-hidden" for="catalog-search-input">Buscar productos</label>
+  <input #searchInput id="catalog-search-input" type="search" placeholder="Buscar productos"
+    [value]="query()" (input)="updateQuery(searchInput.value)" (focus)="expanded.set(true)"
+    autocomplete="off" maxlength="100" enterkeyhint="search">
+
+  @if (query()) {
+    <button type="button" class="search-clear" aria-label="Limpiar búsqueda" (click)="clear(searchInput)">
+      <svg aria-hidden="true"><use href="icons.svg#close"/></svg>
+    </button>
+  }
+  <button type="submit" class="search-submit" aria-label="Buscar">
+    <svg aria-hidden="true"><use href="icons.svg#search"/></svg>
+  </button>
+
+  @if (showSuggestions()) {
+    <div class="search-suggestions" (mousedown)="$event.preventDefault()">
+      @if (suggestions().length) {
+        <ul aria-label="Productos sugeridos">
+          @for (item of suggestions(); track item.id) {
+            <li>
+              <a [routerLink]="['/catalogo', item.category]" [queryParams]="{buscar: item.name}">
+                <img [src]="item.image" alt="" width="38" height="38">
+                <span>{{ item.name }}</span>
+                <strong>{{ money(item.price) }}</strong>
+              </a>
+            </li>
+          }
+        </ul>
+        <button type="submit" class="search-all">Ver todos los resultados</button>
+      } @else {
+        <p role="status">No encontramos productos para «{{ query().trim() }}».</p>
+      }
+    </div>
+  }
+</form>
